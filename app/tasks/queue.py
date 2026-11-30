@@ -8,14 +8,18 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.db import SCRAPED_JOBS, TASKS
 
-Stage = Literal["classify", "rank"]
+Stage = Literal["classify", "rank", "embed"]
 
 # How far a posting got. Stored on the posting (so postings can be listed and filtered by it) and kept current by
 # this module whenever a task changes.
-PostingStage = Literal["queued", "classifying", "ranking", "done", "failed"]
+PostingStage = Literal["queued", "classifying", "ranking", "embedding", "done", "failed"]
 
-_POSTING_STAGE_WHEN_QUEUED: dict[Stage, PostingStage] = {"classify": "queued", "rank": "ranking"}
-_POSTING_STAGE_WHEN_RUNNING: dict[Stage, PostingStage] = {"classify": "classifying", "rank": "ranking"}
+_POSTING_STAGE_WHEN_QUEUED: dict[Stage, PostingStage] = {"classify": "queued", "rank": "ranking", "embed": "embedding"}
+_POSTING_STAGE_WHEN_RUNNING: dict[Stage, PostingStage] = {
+    "classify": "classifying",
+    "rank": "ranking",
+    "embed": "embedding",
+}
 
 # A failed task waits this long before its next attempt, doubling each time, up to the cap.
 BACKOFF_BASE_SECONDS = 30

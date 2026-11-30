@@ -34,8 +34,11 @@ postings, and the worker, which processes tasks.
    adds a `classify` task, and answers `202 Accepted` with the posting IDs.
 2. The worker claims the `classify` task, sends the posting to the classifier, stores the classification, and adds a
    `rank` task.
-3. The worker claims the `rank` task, sends the classified posting to the reranker, stores the ranking, and marks the
-   task as done.
+3. The worker claims the `rank` task, sends the classified posting to the reranker, stores the ranking, and adds an
+   `embed` task.
+4. The worker claims the `embed` task, asks the reranker's `POST /embed` for the vector of the ranked posting, and
+   stores it as `job_embedding` on the `ranked_jobs` document, where the matching engine reads it. The posting is then
+   done. A posting the reranker found nothing to rank is done after `rank`, with no `embed` task.
 
 Each result is saved before the next stage starts, so a failure in one stage never repeats the previous one. Only
 this service connects to MongoDB; the classifier and the reranker receive a posting and return a result.

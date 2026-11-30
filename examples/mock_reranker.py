@@ -3,7 +3,8 @@
 Answers `POST /rank` with a ranked document in the shape the real one returns (`ranked_document`, timings, ...), built
 from the classified document it was sent: the classifier's skills become the "ranked" skills. No authentication. A
 posting whose text contains `nothing_to_rank` gets `ranked_document: null`, `fail500` or `fail422` that error, and
-`slow` takes three seconds, to try out the outcomes a real reranker has.
+`slow` takes three seconds, to try out the outcomes a real reranker has. `POST /embed` answers a made-up vector
+of 8 numbers.
 
 Standard library only: `python examples/mock_reranker.py` (port 8001, or the first argument).
 """
@@ -39,7 +40,7 @@ def ranked_document(job: dict) -> dict:
 
 
 class Handler(BaseHTTPRequestHandler):
-    """Answers `/rank` and `/health`."""
+    """Answers `/rank`, `/embed` and `/health`."""
 
     def _send(self, status: int, body: dict) -> None:
         payload = json.dumps(body).encode()
@@ -57,7 +58,18 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {})
 
     def do_POST(self) -> None:  # pylint: disable=invalid-name
-        """A made-up ranking of the classified posting."""
+        """A made-up ranking of the classified posting, or a made-up embedding of the ranked one."""
+        if self.path.split("?")[0] == "/embed":
+            self.rfile.read(int(self.headers.get("content-length", 0)))
+            self._send(
+                200,
+                {
+                    "job_embedding": [0.0] * 8,
+                    "raw_embedding": None,
+                    "llm_reranker_meta": {"embedding": {"model": "mock", "dim": 8}},
+                },
+            )
+            return
         if self.path.split("?")[0] != "/rank":
             self._send(404, {})
             return

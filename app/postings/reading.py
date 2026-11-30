@@ -104,6 +104,7 @@ async def get_posting(
         classified = await db[CLASSIFIED_JOBS].find_one({"job_id": job_id}, {"classification": 1})
         document["classification"] = classified.get("classification") if classified else None
     if "ranking" in include:
-        ranked = await db[RANKED_JOBS].find_one({"job_id": job_id}, {"_id": 0})
+        # Without the vectors: 3072 numbers each, and not something a source reads.
+        ranked = await db[RANKED_JOBS].find_one({"job_id": job_id}, {"_id": 0, "job_embedding": 0, "raw_embedding": 0})
         document["ranking"] = ranked
     return PostingDetail.model_validate(document)

@@ -10,6 +10,7 @@ from app import db as database
 from app.config import Settings
 from app.postings.closing import expire_postings
 from app.stages.classify import classify
+from app.stages.embed import embed
 from app.stages.rank import rank
 from app.stages.errors import StageError
 from app.tasks import queue
@@ -24,7 +25,7 @@ Handler = Callable[[AsyncDatabase, httpx.AsyncClient, Settings, str], Awaitable[
 
 
 def _handlers() -> dict[Stage, Handler]:
-    return {"classify": classify, "rank": rank}
+    return {"classify": classify, "rank": rank, "embed": embed}
 
 
 async def process(
@@ -55,7 +56,11 @@ async def process(
         return
     if task.stage == "classify":
         await queue.enqueue(db, task.job_id, "rank", max_attempts=task.max_attempts)
-    if await queue.complete(db, task, outcome) and task.stage == "rank":
+    if task.stage == "rank" and outcome == "ranked":
+        await queue.enqueue(db, task.job_id, "embed", max_attempts=task.max_attempts)
+    # The posting is done after its last stage: embed, or rank when there was nothing to rank (so nothing to embed).
+    last_stage = task.stage == "embed" or (task.stage == "rank" and outcome != "ranked")
+    if await queue.complete(db, task, outcome) and last_stage:
         await queue.set_posting_stage(db, task.job_id, "done")
 
 
