@@ -1,15 +1,15 @@
-# Getting started: run job-postings on your own machine
+# Getting started: run the Job Posting Service on your own machine
 
 ## What this repository is
 
 [Tabiya](https://www.tabiya.org/) is a nonprofit organization, spun out of the University of Oxford, that builds open-source digital public infrastructure for labor markets in low- and middle-income countries. Its components are modular, and an organization can adopt one without the others.
 
-job-postings is the entry point for vacancies. A source (a job board, a scraper, a partner's own database) sends it job postings. It stores them and runs each one through two other Tabiya components:
+The Job Posting Service is the entry point for vacancies. A source (a job board, a scraper, a partner's own database) sends it job postings. It stores them and runs each one through two other Tabiya components:
 
 - the [Livelihoods Classifier](https://github.com/tabiya-tech/tabiya-livelihoods-classifier), which reads a posting and returns the occupations and skills it mentions, linked to the [Inclusive Livelihoods Taxonomy](https://github.com/tabiya-tech/taxonomy-model-application) (Tabiya's reference taxonomy of occupations and skills, which includes informal and unpaid work);
 - the [LLM Reranker](https://github.com/tabiya-tech/llm-reranker), which checks those skills against the posting's text and grades each one as essential or optional.
 
-The classified and ranked postings stay in MongoDB, for the services that use them downstream. job-postings only receives, stores and moves postings. It does not show them to jobseekers and does not match anyone to them.
+The classified and ranked postings stay in MongoDB, for the services that use them downstream. The Job Posting Service only receives, stores and moves postings. It does not show them to jobseekers and does not match anyone to them.
 
 This guide takes you from a fresh clone to postings flowing through the whole pipeline on your own computer or server: the API, the worker, MongoDB, and the classifier and reranker. There are two ways to run the last two:
 
@@ -24,7 +24,7 @@ You will end up with:
 
 > **Scope.** This is a guide for dev environments, not a hardened production deployment. Tested on macOS (Apple silicon, Docker Desktop). If something fails, please open an issue.
 >
-> **Run it on a machine you trust.** The classifier and the reranker have no authentication in this setup (the classifier runs in local mode), and the classifier's compose file publishes its ports on every network interface of the host. Do not expose them to the internet or an untrusted network; the reranker's port is bound to `localhost`. The MongoDB of the compose file has no password and is published only on `localhost` (port `27018`). Only the job-postings API is meant to be reached by other machines, and it needs an API key.
+> **Run it on a machine you trust.** The classifier and the reranker have no authentication in this setup (the classifier runs in local mode), and the classifier's compose file publishes its ports on every network interface of the host. Do not expose them to the internet or an untrusted network; the reranker's port is bound to `localhost`. The MongoDB of the compose file has no password and is published only on `localhost` (port `27018`). Only the Job Posting Service API is meant to be reached by other machines, and it needs an API key.
 
 ## The pieces
 
@@ -43,8 +43,8 @@ Needs [Docker](https://docs.docker.com/engine/install/) with Compose v2, Git and
 1. Clone the repository and create your configuration:
 
 ```bash
-git clone https://github.com/tabiya-tech/job-postings.git
-cd job-postings
+git clone https://github.com/tabiya-tech/job-posting.git
+cd job-posting
 cp .env.example .env
 ```
 
@@ -117,13 +117,13 @@ Needs everything above, plus:
 - a **Gemini API key**, which the reranker uses. Create one in [Google AI Studio](https://aistudio.google.com/apikey). It is an API key for the Gemini API, not a Google Cloud or Vertex AI credential. Other model providers work too, see the [reranker's README](https://github.com/tabiya-tech/llm-reranker#choosing-the-model).
 - Docker with Compose 2.24 or later (the file includes the classifier's own compose file and uses `!reset`), and about **20 GB of free disk space for Docker**. The images carry the language models: the classifier's are about 8 GB. The first build can take 15 minutes or more, mostly downloading models. We ran it with 16 GB of memory given to Docker.
 
-1. Clone both next to `job-postings`:
+1. Clone both next to `job-posting`:
 
 ```bash
 cd ..
 git clone https://github.com/tabiya-tech/tabiya-livelihoods-classifier.git
 git clone https://github.com/tabiya-tech/llm-reranker.git
-cd job-postings
+cd job-posting
 ```
 
 2. Configure the classifier. Copy its example and give it a MongoDB to open at startup. Without one it exits with `MongoDB health check failed`, even though `/v1/classify` does not use it. The one in this compose is enough:
@@ -155,7 +155,7 @@ Set `GEMINI_API_KEY=` in `../llm-reranker/.env`. Never commit that file.
 docker compose -f docker-compose.yml -f docker-compose.real.yml up -d --build
 ```
 
-The first start builds the five images and downloads the models. While `docker compose` runs you may see `worker Error pull access denied for job-postings`: it is harmless, because the `api` service builds that image in the same run. The mock classifier of the main file still starts but is not used.
+The first start builds the five images and downloads the models. While `docker compose` runs you may see `worker Error pull access denied for job-posting`: it is harmless, because the `api` service builds that image in the same run. The mock classifier of the main file still starts but is not used.
 
 5. Wait until the classifier says it is healthy. NER and NEL take a few minutes to load their models:
 

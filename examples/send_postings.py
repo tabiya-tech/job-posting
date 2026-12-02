@@ -1,4 +1,4 @@
-"""Send postings from a JSON file to the job-postings API, the way a source should.
+"""Send postings from a JSON file to the Job Posting Service API, the way a source should.
 
     API_URL=http://localhost:8090 API_KEY=<key> python examples/send_postings.py postings.json
 

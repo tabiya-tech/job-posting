@@ -57,7 +57,7 @@ def create_client(settings: Settings) -> AsyncMongoClient:
     return AsyncMongoClient(
         settings.mongodb_uri,
         tz_aware=True,
-        appname="job-postings",
+        appname="job-posting",
         serverSelectionTimeoutMS=settings.mongodb_server_selection_timeout_ms,
     )
 

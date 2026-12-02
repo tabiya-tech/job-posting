@@ -20,7 +20,7 @@ services:
 
   api:
     build: .
-    image: job-postings:local
+    image: job-posting:local
     command: ["api"]
     environment: &app-environment
       MONGODB_URI: mongodb://mongodb:27017
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
 
   worker:
-    image: job-postings:local
+    image: job-posting:local
     command: ["worker"]
     environment: *app-environment
     depends_on:

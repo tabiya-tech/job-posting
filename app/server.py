@@ -38,7 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         finally:
             await client.close()
 
-    app = FastAPI(title="job-postings", lifespan=lifespan)
+    app = FastAPI(title="Job Posting Service", lifespan=lifespan)
     if settings.cors_allow_origins:
         app.add_middleware(
             CORSMiddleware,

@@ -1,5 +1,5 @@
 [project]
-name = "job-postings"
+name = "job-posting"
 version = "0.1.0"
 description = "Receives job postings over HTTP and moves each one through classification and ranking."
 readme = "README.md"
