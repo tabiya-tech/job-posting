@@ -18,6 +18,13 @@ async def _stage(db, job_id="job-1"):
     return (await db[SCRAPED_JOBS].find_one({"job_id": job_id}))["stage"]
 
 
+async def _claim(db):
+    """Claim a classify task the test expects to be there."""
+    task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    assert task is not None
+    return task
+
+
 async def test_two_concurrent_claimers_never_get_the_same_task(db):
     # GIVEN three queued tasks
     for n in range(3):
@@ -40,7 +47,7 @@ async def test_claim_takes_the_oldest_due_task_and_skips_stages_it_was_not_asked
     await queue.enqueue(db, "b", "classify", max_attempts=3)
 
     # WHEN claiming classify tasks only
-    task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    task = await _claim(db)
 
     # THEN it is the classify task, with an attempt counted, and the posting shows it is running
     assert (task.job_id, task.stage, task.attempts) == ("b", "classify", 1)
@@ -52,7 +59,7 @@ async def test_a_task_not_yet_due_is_not_claimed(db):
     # GIVEN a task that failed and waits for its backoff
     await _posting(db)
     await queue.enqueue(db, "job-1", "classify", max_attempts=3)
-    task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    task = await _claim(db)
     await queue.fail(db, task, "classifier error (500)")
 
     # THEN it cannot be claimed yet, and keeps the reason
@@ -66,12 +73,12 @@ async def test_a_task_of_a_crashed_worker_comes_back_after_the_lock_expires(db):
     # GIVEN a task claimed by a worker that then died (lock already expired)
     await _posting(db)
     await queue.enqueue(db, "job-1", "classify", max_attempts=3)
-    first = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    first = await _claim(db)
     expired = datetime.now(UTC) - timedelta(seconds=1)
     await db[TASKS].update_one({"job_id": "job-1"}, {"$set": {"locked_until": expired}})
 
     # WHEN another worker claims
-    second = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    second = await _claim(db)
 
     # THEN it gets the task, with another attempt, and the first worker's claim is gone
     assert second.attempts == 2
@@ -97,7 +104,7 @@ async def test_a_task_fails_for_good_after_max_attempts(db):
     outcomes = []
     for _ in range(2):
         await db[TASKS].update_one({"job_id": "job-1"}, {"$set": {"run_after": datetime.now(UTC)}})
-        task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+        task = await _claim(db)
         outcomes.append(await queue.fail(db, task, "classifier error (500)"))
 
     # THEN the second one is final, and the posting says so
@@ -109,7 +116,7 @@ async def test_a_task_fails_for_good_after_max_attempts(db):
 async def test_an_error_that_will_not_change_fails_at_once(db):
     await _posting(db)
     await queue.enqueue(db, "job-1", "classify", max_attempts=5)
-    task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    task = await _claim(db)
 
     outcome = await queue.fail(db, task, "classifier rejected the posting (422)", retryable=False)
 
@@ -121,7 +128,7 @@ async def test_a_busy_service_puts_the_task_back_without_using_up_an_attempt(db)
     # GIVEN a task on its last attempt
     await _posting(db)
     await queue.enqueue(db, "job-1", "classify", max_attempts=1)
-    task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    task = await _claim(db)
 
     # WHEN the classifier says it is busy
     outcome = await queue.fail(db, task, "classifier busy (429)", busy=True, retry_after=120)
@@ -136,7 +143,7 @@ async def test_queueing_again_resets_the_task_and_takes_the_claim_from_a_running
     # GIVEN a task a worker is running
     await _posting(db)
     await queue.enqueue(db, "job-1", "classify", max_attempts=3)
-    task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    task = await _claim(db)
 
     # WHEN the posting changes and is queued again
     await queue.enqueue(db, "job-1", "classify", max_attempts=3)

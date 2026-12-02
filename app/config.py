@@ -19,8 +19,8 @@ def to_slug(value: Any) -> Any:
 class RateLimit(BaseModel):
     """Limits per minute for one API key. A field left out uses the service-wide default."""
 
-    requests_per_minute: int | None = Field(None, ge=1)
-    postings_per_minute: int | None = Field(None, ge=1)
+    requests_per_minute: int | None = Field(default=None, ge=1)
+    postings_per_minute: int | None = Field(default=None, ge=1)
 
 
 class ApiKey(BaseModel):
@@ -68,10 +68,10 @@ class Settings(BaseSettings):
     # How long a worker loop sleeps when there is nothing to do.
     poll_interval_seconds: float = 5.0
     # Claim loops per worker process; more throughput is more loops or more worker containers.
-    worker_concurrency: int = Field(4, ge=1)
+    worker_concurrency: int = Field(default=4, ge=1)
     # A task claimed longer ago than this is taken to belong to a crashed worker and can be claimed again. It has to be
     # longer than the slowest stage, or a slow call is run twice.
-    lock_timeout_seconds: int = Field(600, ge=1)
+    lock_timeout_seconds: int = Field(default=600, ge=1)
 
     # The classifier (`POST {classifier_url}/v1/classify`). The key is only sent when set.
     classifier_url: str = "http://localhost:8000"
@@ -84,11 +84,11 @@ class Settings(BaseSettings):
     reranker_timeout_seconds: float = 180.0
 
     # How often the worker closes postings whose `closing_date` has passed.
-    expiry_interval_minutes: int = Field(60, ge=1)
+    expiry_interval_minutes: int = Field(default=60, ge=1)
 
     # Per API key and minute: requests to the job-postings endpoints, and postings sent in `POST /job-postings`.
-    rate_limit_requests_per_minute: int = Field(60, ge=1)
-    rate_limit_postings_per_minute: int = Field(1000, ge=1)
+    rate_limit_requests_per_minute: int = Field(default=60, ge=1)
+    rate_limit_postings_per_minute: int = Field(default=1000, ge=1)
 
     log_level: str = "INFO"
 
@@ -114,4 +114,5 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     """The process-wide settings, read once."""
-    return Settings()
+    # Required settings come from the environment, which pyright cannot see.
+    return Settings()  # pyright: ignore[reportCallIssue]

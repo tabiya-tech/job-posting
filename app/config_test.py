@@ -9,6 +9,9 @@ from app.config import ApiKey, Settings
 HASH_A = "a" * 64
 HASH_B = "b" * 64
 
+# `_env_file=None` keeps a local `.env` out of the tests. pyright only sees the model's fields, not the
+# init arguments of pydantic-settings, hence the ignores.
+
 
 def test_api_keys_are_read_from_the_environment_and_the_file(tmp_path, monkeypatch):
     # GIVEN one key in a file and one in the environment
@@ -18,7 +21,7 @@ def test_api_keys_are_read_from_the_environment_and_the_file(tmp_path, monkeypat
     monkeypatch.setenv("API_KEYS_FILE", str(keys_file))
 
     # WHEN the settings are read
-    settings = Settings(mongodb_uri="mongodb://unused", _env_file=None)
+    settings = Settings(mongodb_uri="mongodb://unused", _env_file=None)  # pyright: ignore[reportCallIssue]
 
     # THEN both keys are known
     assert settings.api_keys == {
@@ -30,7 +33,7 @@ def test_api_keys_are_read_from_the_environment_and_the_file(tmp_path, monkeypat
 def test_the_language_comes_from_the_country_or_the_default(monkeypatch):
     monkeypatch.setenv("COUNTRY_LANGUAGES", json.dumps({"argentina": "es"}))
 
-    settings = Settings(mongodb_uri="mongodb://unused", _env_file=None)
+    settings = Settings(mongodb_uri="mongodb://unused", _env_file=None)  # pyright: ignore[reportCallIssue]
 
     assert settings.language_for("argentina") == "es"
     assert settings.language_for("kenya") == "en"
@@ -43,7 +46,7 @@ def test_an_api_key_entry_that_is_not_a_sha256_stops_the_start(monkeypatch, not_
 
     # THEN the settings refuse it, without repeating the entry (it may be a key)
     with pytest.raises(ValidationError) as error:
-        Settings(mongodb_uri="mongodb://unused", _env_file=None)
+        Settings(mongodb_uri="mongodb://unused", _env_file=None)  # pyright: ignore[reportCallIssue]
     assert "SHA-256" in str(error.value)
     assert not_a_hash not in str(error.value)
 

@@ -89,11 +89,15 @@ posting, running with the real classifier and reranker, running without Docker, 
 
 ```bash
 poetry run pytest
+poetry check --lock
+poetry run ruff format --check .   # `poetry run ruff format .` fixes it
+poetry run pyright
 poetry run pylint app scripts/mint_api_key.py
 poetry run bandit -r app scripts/mint_api_key.py --exclude '*_test.py,app/conftest.py'
 ```
 
-The same three run on every pull request. Tests are named `<module>_test.py` and mark setup, action and checks with
+All of these run on every pull request, with Poetry 2.1.4, the same version the Dockerfile uses. Dependabot proposes
+dependency updates every week. Tests are named `<module>_test.py` and mark setup, action and checks with
 `# GIVEN`, `# WHEN` and `# THEN` comments.
 
 Tests start a throwaway MongoDB, downloaded on first use. Set `PYMONGOIM__USE_LOCAL_MONGOD=True` to use an installed

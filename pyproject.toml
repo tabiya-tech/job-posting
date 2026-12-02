@@ -23,12 +23,24 @@ pymongo-inmemory = "^0.5"
 pylint = "^3.3"
 pylint-pydantic = "^0.3"
 bandit = "^1.8"
+ruff = ">=0.15,<0.16"
+pyright = "1.1.414"
 
 [tool.pytest.ini_options]
 testpaths = ["app"]
 python_files = ["*_test.py"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py312"
+# Matches [tool.pylint.format] max-line-length.
+line-length = 120
+
+[tool.pyright]
+include = ["app", "scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
 
 [tool.pylint.main]
 load-plugins = ["pylint_pydantic"]
