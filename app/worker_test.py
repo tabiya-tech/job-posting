@@ -129,6 +129,7 @@ async def test_a_posting_with_nothing_to_rank_is_done_without_an_embed_task(db, 
 
 async def _run_once(db, settings, handler):
     task = await queue.claim(db, ("classify",), lock_timeout_seconds=60)
+    assert task is not None
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
         await process(db, http, settings, task, classify)
     return await db[TASKS].find_one({"job_id": "job-1", "stage": "classify"})
@@ -214,6 +215,7 @@ async def _ranked_posting(db, settings):
 
 async def _run_embed(db, settings, handler):
     task = await queue.claim(db, ("embed",), lock_timeout_seconds=60)
+    assert task is not None
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
         await process(db, http, settings, task, embed)
     return await db[TASKS].find_one({"job_id": "job-1", "stage": "embed"})

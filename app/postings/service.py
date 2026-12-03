@@ -20,7 +20,9 @@ SaveStatus = Literal["created", "updated", "unchanged"]
 # again, since the classified and ranked documents carry these fields.
 # (pylint does not see that pydantic's `model_fields` is a dict on the class.)
 CONTENT_FIELDS = tuple(
-    name for name in JobPosting.model_fields if name != "external_id"  # pylint: disable=not-an-iterable
+    name
+    for name in JobPosting.model_fields  # pylint: disable=not-an-iterable
+    if name != "external_id"
 )
 
 

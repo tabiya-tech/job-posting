@@ -1,5 +1,6 @@
 # pylint: disable=missing-function-docstring
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 
@@ -237,7 +238,7 @@ def test_pages_list_every_posting_once_newest_first_while_new_ones_arrive(client
     # WHEN reading two at a time, with new postings arriving between pages
     seen, cursor = [], None
     while True:
-        params = {"limit": 2} | ({"cursor": cursor} if cursor else {})
+        params: dict[str, Any] = {"limit": 2} | ({"cursor": cursor} if cursor else {})
         page = get(client, "/job-postings", **params).json()
         seen += page["items"]
         cursor = page["next"]

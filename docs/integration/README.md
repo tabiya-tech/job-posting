@@ -1,6 +1,6 @@
-# Sending job postings to job-postings
+# Sending job postings to the Job Posting Service
 
-This guide is for the developers of a **source**: a scraper, an importer or any system that has job postings and wants them classified and ranked. Your server sends postings to the job-postings API with an API key. The service stores them, runs them through the classifier and the reranker, and lets you follow how each one went.
+This guide is for the developers of a **source**: a scraper, an importer or any system that has job postings and wants them classified and ranked. Your server sends postings to the Job Posting Service API with an API key. The service stores them, runs them through the classifier and the reranker, and lets you follow how each one went.
 
 The full API specification is at `<API_URL>/docs` and `<API_URL>/openapi.json`. To run the service yourself, for example to try your integration, use the [getting-started guide](../getting-started/README.md): its mock services are enough.
 

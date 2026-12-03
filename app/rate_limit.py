@@ -61,7 +61,8 @@ async def limit_requests(
     limit = (
         api_key.rate_limit.requests_per_minute if api_key.rate_limit else None
     ) or request.app.state.settings.rate_limit_requests_per_minute
-    total, retry_after = await _count(request, key, "requests", 1)
+    # `get_api_key` has already answered 401 to a request without a key.
+    total, retry_after = await _count(request, key or "", "requests", 1)
     if total > limit:
         raise _too_many("requests", limit, retry_after)
 

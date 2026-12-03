@@ -46,8 +46,11 @@ def test_start_creates_the_indexes(client):
 def _preflight(client, origin):
     return client.options(
         "/job-postings",
-        headers={"Origin": origin, "Access-Control-Request-Method": "POST",
-                 "Access-Control-Request-Headers": "x-api-key, content-type"},
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "x-api-key, content-type",
+        },
     )
 
 

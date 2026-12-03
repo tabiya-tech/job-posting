@@ -46,9 +46,7 @@ async def test_an_expired_posting_closes_once_even_when_two_workers_run_the_pass
         await _store(db, job_id, closing_date=closing)
 
     # WHEN two workers run the expiry pass at the same time
-    counts = await asyncio.gather(
-        expire_postings(db, date(2026, 11, 13)), expire_postings(db, date(2026, 11, 13))
-    )
+    counts = await asyncio.gather(expire_postings(db, date(2026, 11, 13)), expire_postings(db, date(2026, 11, 13)))
 
     # THEN each posting was closed exactly once, with the reason `expired`
     assert sum(counts) == 3

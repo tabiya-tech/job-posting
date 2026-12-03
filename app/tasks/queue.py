@@ -174,9 +174,7 @@ async def fail(  # pylint: disable=too-many-arguments
         {"locked_until": None, "lock_token": None, "last_error": reason, "updated_at": now}  # nosec B105
     )
 
-    result = await db[TASKS].update_one(
-        {"job_id": task.job_id, "stage": task.stage, "lock_token": task.token}, update
-    )
+    result = await db[TASKS].update_one({"job_id": task.job_id, "stage": task.stage, "lock_token": task.token}, update)
     if result.modified_count == 0:
         return "lost"
     await set_posting_stage(db, task.job_id, "failed" if status == "failed" else _POSTING_STAGE_WHEN_QUEUED[task.stage])

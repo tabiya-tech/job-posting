@@ -78,23 +78,23 @@ class JobPosting(BaseModel):
     )
 
     language: Annotated[str | None, BeforeValidator(to_slug), Field(pattern=r"^[a-z]{2}$")] = Field(
-        None, description="ISO 639-1 code, e.g. `es`. Defaults to the country's language."
+        default=None, description="ISO 639-1 code, e.g. `es`. Defaults to the country's language."
     )
     requirements: LongText | None = None
     education: Text | None = None
     experience: Text | None = None
     employer: Text | None = None
-    location: Text | None = Field(None, description='As published, e.g. "Westlands, Nairobi".')
+    location: Text | None = Field(default=None, description='As published, e.g. "Westlands, Nairobi".')
     city: Text | None = None
-    region: Text | None = Field(None, description="Province, county or state.")
-    category: Text | None = Field(None, description="The source's own category.")
+    region: Text | None = Field(default=None, description="Province, county or state.")
+    category: Text | None = Field(default=None, description="The source's own category.")
     employment_type: EmploymentType | None = None
-    salary: Text | None = Field(None, description="As published.")
+    salary: Text | None = Field(default=None, description="As published.")
     posted_date: date | None = None
     closing_date: date | None = None
     application_url: HttpUrl | None = None
     extra: Annotated[dict[str, Any] | None, AfterValidator(_within_extra_limit)] = Field(
-        None, description="Anything source-specific. Stored and passed on as is."
+        default=None, description="Anything source-specific. Stored and passed on as is."
     )
 
     @model_validator(mode="before")
@@ -105,7 +105,9 @@ class JobPosting(BaseModel):
             return data
         # (pylint does not see that pydantic's `model_fields` is a dict on the class.)
         optional = {
-            name for name, field in cls.model_fields.items() if not field.is_required()  # pylint: disable=no-member
+            name
+            for name, field in cls.model_fields.items()  # pylint: disable=no-member
+            if not field.is_required()
         }
         return {
             name: None if name in optional and isinstance(value, str) and not value.strip() else value
@@ -124,13 +126,13 @@ class PostingResult(BaseModel):
     """What happened to one posting of a `POST /job-postings` request."""
 
     index: int = Field(description="Position of the posting in the request array.")
-    id: str | None = Field(None, description="The posting's `job_id`. Absent when the posting was rejected.")
+    id: str | None = Field(default=None, description="The posting's `job_id`. Absent when the posting was rejected.")
     external_id: str | None = None
     status: Literal["created", "updated", "unchanged", "rejected", "failed"] = Field(
         description="`rejected`: the posting is invalid, fix it. `failed`: the service could not store it, send it "
         "again."
     )
-    error: str | None = Field(None, description="Why the posting was rejected or could not be stored.")
+    error: str | None = Field(default=None, description="Why the posting was rejected or could not be stored.")
 
 
 class PostingsResponse(BaseModel):
@@ -151,7 +153,7 @@ class _StoredFields(BaseModel):
 
     id: str = Field(validation_alias="job_id", description="The posting's ID, given when it was first received.")
     status: Literal["active", "closed"] = Field(description="`closed` once expired or closed by its source.")
-    stage: PostingStage = Field("queued", description="How far processing got.")
+    stage: PostingStage = Field(default="queued", description="How far processing got.")
     created_at: datetime
     updated_at: datetime = Field(description="When the posting last changed (an unchanged resend does not count).")
 
@@ -181,7 +183,7 @@ class StageProgress(BaseModel):
     attempts: int
     last_error: str | None = None
     outcome: str | None = Field(
-        None, description="How a finished stage ended, when it matters: `nothing_to_rank` (not a failure)."
+        default=None, description="How a finished stage ended, when it matters: `nothing_to_rank` (not a failure)."
     )
     updated_at: datetime
 
@@ -196,15 +198,15 @@ class PostingDetail(_StoredFields, JobPosting):
     external_id: str | None = None
     closed_at: datetime | None = None
     closed_reason: Literal["expired", "closed_by_source"] | None = None
-    last_received_at: datetime | None = Field(None, description="When the source last sent it, changed or not.")
+    last_received_at: datetime | None = Field(default=None, description="When the source last sent it, changed or not.")
     processing: dict[Stage, StageProgress] = Field(
         default_factory=dict, description="Each stage that has been queued for this posting."
     )
     classification: dict[str, Any] | None = Field(
-        None, description="With `include=classification`: the classifier's output, once classified."
+        default=None, description="With `include=classification`: the classifier's output, once classified."
     )
     ranking: dict[str, Any] | None = Field(
-        None, description="With `include=ranking`: the ranked document, once ranked."
+        default=None, description="With `include=ranking`: the ranked document, once ranked."
     )
 
 
@@ -216,8 +218,8 @@ class CloseRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    external_ids: list[str] | None = Field(None, min_length=1, description="The source's own IDs.")
-    ids: list[str] | None = Field(None, min_length=1, description="IDs the service gave (`job_id`).")
+    external_ids: list[str] | None = Field(default=None, min_length=1, description="The source's own IDs.")
+    ids: list[str] | None = Field(default=None, min_length=1, description="IDs the service gave (`job_id`).")
 
     @model_validator(mode="after")
     def _exactly_one(self) -> "CloseRequest":

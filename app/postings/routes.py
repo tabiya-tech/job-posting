@@ -1,6 +1,6 @@
 import logging
 from datetime import datetime
-from typing import Annotated, Any, Literal, get_args
+from typing import Annotated, Any, Literal, cast, get_args
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse
@@ -93,7 +93,8 @@ async def get_job_posting(
             detail=f"include: unknown {', '.join(sorted(unknown))} (allowed: classification, ranking)",
         )
 
-    posting = await get_posting(request.app.state.db, api_key, job_id, wanted)
+    # Only known parts are left, so `wanted` holds `Include` values.
+    posting = await get_posting(request.app.state.db, api_key, job_id, cast(frozenset[Include], wanted))
     if posting is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_NOT_FOUND)
     # Stage results appear only when asked for (as null when that stage has not run yet).
@@ -118,9 +119,7 @@ async def get_job_posting(
     openapi_extra={
         "requestBody": {
             "required": True,
-            "content": {
-                "application/json": {"schema": {"type": "array", "items": JobPosting.model_json_schema()}}
-            },
+            "content": {"application/json": {"schema": {"type": "array", "items": JobPosting.model_json_schema()}}},
         }
     },
 )
@@ -206,7 +205,8 @@ async def close_job_postings(
     `already_closed` or `not_found` (unknown, or another source's). Sending the posting again with a `closing_date`
     in the future, or none, opens it again.
     """
-    field, values = ("external_ids", body.external_ids) if body.external_ids else ("ids", body.ids)
+    # `CloseRequest` makes sure exactly one of the two is sent.
+    field, values = ("external_ids", body.external_ids) if body.external_ids else ("ids", body.ids or [])
     limit = request.app.state.settings.max_postings_per_request
     if len(values) > limit:
         raise HTTPException(

@@ -9,26 +9,56 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  lint:
+    name: Lint, format & type check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      # Same Poetry version as the Dockerfile and poetry.lock. Installed before
+      # setup-python so that its `cache: poetry` can find it.
+      - name: Install Poetry
+        run: pipx install poetry==2.1.4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Install Poetry
-        run: pipx install poetry
+          cache: poetry
 
       - name: Install dependencies
-        run: poetry install
+        run: poetry install --no-interaction
 
-      - name: Pytest
-        run: poetry run pytest
+      - name: Lock file matches pyproject.toml
+        run: poetry check --lock
+
+      - name: Ruff format check
+        run: poetry run ruff format --check --diff .
+
+      - name: Pyright type check
+        run: poetry run pyright
 
       - name: Pylint
         run: poetry run pylint app scripts/mint_api_key.py
 
       - name: Bandit
         run: poetry run bandit -r app scripts/mint_api_key.py --exclude '*_test.py,app/conftest.py'
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Poetry
+        run: pipx install poetry==2.1.4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: poetry
+
+      - name: Install dependencies
+        run: poetry install --no-interaction
+
+      - name: Pytest
+        run: poetry run pytest

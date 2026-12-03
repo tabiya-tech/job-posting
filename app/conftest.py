@@ -37,7 +37,7 @@ def fixture_settings(mongodb_uri) -> Settings:
         mongodb_uri=mongodb_uri,
         mongodb_database_name=f"test_{uuid.uuid4().hex}",
         poll_interval_seconds=0.01,
-        _env_file=None,
+        _env_file=None,  # pyright: ignore[reportCallIssue] - pydantic-settings init argument, keeps `.env` out
     )
 
 
