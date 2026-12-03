@@ -13,7 +13,7 @@ jobs:
     name: Lint, format & type check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Same Poetry version as the Dockerfile and poetry.lock. Installed before
       # setup-python so that its `cache: poetry` can find it.
@@ -47,7 +47,7 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Poetry
         run: pipx install poetry==2.1.4
