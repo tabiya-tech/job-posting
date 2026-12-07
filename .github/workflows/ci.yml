@@ -62,3 +62,6 @@ jobs:
 
       - name: Pytest
         run: poetry run pytest
+
+      - name: Commit-msg hook tests
+        run: python3 -m unittest discover -s .githooks

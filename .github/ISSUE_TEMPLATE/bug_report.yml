@@ -1,0 +1,50 @@
+name: Bug report
+description: Report something that isn't working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please share as much detail as you can so we can reproduce and fix it.
+
+        **Found a security vulnerability?** Please don't report it here. Follow our [security policy](https://github.com/tabiya-tech/job-postings/blob/main/SECURITY.md) instead.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the Job Posting Service does this affect?
+      options:
+        - API
+        - Worker / Pipeline stages
+        - MongoDB / Task queue
+        - Authentication / API keys
+        - Docker / Local setup
+        - Documentation
+        - Not sure / Other
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce this issue?
+      placeholder: |
+        1. Start the service with '...'
+        2. Send a request to '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any relevant logs, request/response payloads, OS, or deployment details (Docker vs. local).
