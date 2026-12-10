@@ -45,15 +45,24 @@ class TestCommitMsgCleanupModes(unittest.TestCase):
         self,
         *args: str,
         env: dict[str, str] | None = None,
+        input_text: str | None = None,
         check: bool = True,
     ) -> subprocess.CompletedProcess[str]:
-        run_env = {k: v for k, v in os.environ.items() if k != "GIT_EDITOR"}
+        run_env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("GIT_EDITOR", "GIT_CONFIG") and not k.startswith("GIT_CONFIG_")
+        }
+        run_env["GIT_CONFIG_GLOBAL"] = os.devnull
+        run_env["GIT_CONFIG_SYSTEM"] = os.devnull
+        run_env["GIT_CONFIG_NOSYSTEM"] = "1"
         if env:
             run_env.update(env)
         return subprocess.run(
             ["git", *args],
             cwd=self.repo,
             env=run_env,
+            input=input_text,
             text=True,
             capture_output=True,
             check=check,
@@ -149,7 +158,18 @@ class TestCommitMsgCleanupModes(unittest.TestCase):
     def test_edited_commit_strips_custom_comment_string_under_strip_cleanup(
         self,
     ) -> None:
-        # GIVEN commit.cleanup=strip and core.commentString set to '//'
+        # GIVEN Git supports core.commentString, commit.cleanup=strip, and core.commentString set to '//'
+        probe = self._git(
+            "-c",
+            "core.commentString=//",
+            "stripspace",
+            "--strip-comments",
+            input_text="// comment\nkeep\n",
+            check=False,
+        )
+        if probe.returncode != 0 or probe.stdout.strip() != "keep":
+            self.skipTest("Installed Git does not support core.commentString")
+
         self._git("config", "commit.cleanup", "strip")
         self._git("config", "core.commentString", "//")
         editor = self._make_editor("// comment\nfeat: custom string subject\n")

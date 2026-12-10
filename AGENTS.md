@@ -26,7 +26,7 @@ python3 -m unittest discover -s .githooks
 
 ## Tests
 
-- Add or update tests for code you change. Tests live alongside source files as `<module>_test.py` and structure each test with `# GIVEN`, `# WHEN`, and `# THEN` comments.
+- Add or update tests for code you change, structuring each test with `# GIVEN`, `# WHEN`, and `# THEN` comments. Application tests live alongside source files under `app/` as `<module>_test.py`; hook tests under `.githooks/` use `test_*.py` (e.g. `.githooks/test_commit_msg.py`) so `unittest` discovery runs them.
 - Pytest starts a throwaway MongoDB via `pymongo-inmemory` (downloaded on first run). Set `PYMONGOIM__USE_LOCAL_MONGOD=True` to use a locally installed `mongod` instead.
 - Do not modify `poetry.lock` with a Poetry version other than `2.1.x` (CI and the `Dockerfile` pin `poetry==2.1.4`).
 

@@ -8,6 +8,6 @@
 
 ## Checklist
 
-- [ ] PR title follows [Conventional Commits](CONTRIBUTING.md#commit-messages-and-pull-request-titles)
+- [ ] PR title follows [Conventional Commits](https://github.com/tabiya-tech/job-postings/blob/main/CONTRIBUTING.md#commit-messages-and-pull-request-titles)
 - [ ] Local checks pass (`./run-before-merge.sh`)
 - [ ] Documentation updated (if applicable)
