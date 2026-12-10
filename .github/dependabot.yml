@@ -22,6 +22,9 @@ updates:
         update-types: ["minor", "patch"]
     open-pull-requests-limit: 5
     labels: ["dependencies"]
+    commit-message:
+      prefix: "build"
+      include: "scope"
 
   # Base image
   - package-ecosystem: "docker"
@@ -38,6 +41,9 @@ updates:
         update-types: ["minor", "patch"]
     open-pull-requests-limit: 5
     labels: ["dependencies"]
+    commit-message:
+      prefix: "build"
+      include: "scope"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -53,3 +59,6 @@ updates:
         update-types: ["minor", "patch"]
     open-pull-requests-limit: 5
     labels: ["dependencies"]
+    commit-message:
+      prefix: "ci"
+      include: "scope"

@@ -102,3 +102,15 @@ dependency updates every week. Tests are named `<module>_test.py` and mark setup
 
 Tests start a throwaway MongoDB, downloaded on first use. Set `PYMONGOIM__USE_LOCAL_MONGOD=True` to use an installed
 `mongod` instead.
+
+## Contributing
+
+Contributions are welcome: bug reports, feature ideas, documentation improvements, tests, and code!
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for how to report issues, set up locally, run checks, and open a pull request.
+- Please follow our [Code of Conduct](CODE_OF_CONDUCT.md) when participating in this project.
+- To report a security vulnerability, follow our [Security Policy](SECURITY.md) instead of opening a public issue.
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more information.
